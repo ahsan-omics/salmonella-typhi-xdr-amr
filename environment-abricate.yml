@@ -1,0 +1,26 @@
+name: typhi-abricate
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - abricate
+
+# ABRicate lives alone because it cannot share an environment with AMRFinderPlus 4.2.
+# It depends on blast-legacy (BLAST 2.2.26, released 2011), which pins curl to the 7.x
+# series, while AMRFinderPlus 4.2 requires libcurl >= 8.17.
+#
+# This is not a workaround for a broken package. Tools of very different ages routinely
+# fail to coexist, and splitting environments is the normal answer. The scripts call each
+# tool through `conda run -n <env>`, so which environment you launch from does not matter.
+#
+# ABRicate ships its databases inside the conda package, so nothing needs downloading.
+# `abricate --list` should show eleven, including the three used here:
+#
+#   card           6,052 sequences   acquired resistance genes, curated at McMaster
+#   resfinder      3,206 sequences   acquired resistance genes, curated at DTU
+#   plasmidfinder    488 sequences   plasmid replicons, a bundled snapshot of the
+#                                    PlasmidFinder database
+#
+# CARD and ResFinder are independent curations, so comparing them tests something real.
+# ABRicate's plasmidfinder copy is NOT independent of the standalone PlasmidFinder tool;
+# it is the same catalogue at a different version. See DESIGN.md section 6.

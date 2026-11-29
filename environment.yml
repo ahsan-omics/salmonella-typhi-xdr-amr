@@ -1,0 +1,43 @@
+name: typhi
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # AMRFinderPlus is the only tool here that screens resistance POINT MUTATIONS, which is
+  # half of this project. The version floor is load-bearing: below 4.2 the newest gene
+  # catalogue it can install is July 2024, and for a project about resistance gene calls a
+  # two-year-old catalogue is a real weakness rather than a detail.
+  - ncbi-amrfinderplus>=4.2
+
+  # Replicon typing. Coexists with AMRFinderPlus 4.2 without complaint.
+  - plasmidfinder
+  - kma
+  - any2fasta
+
+  # Analysis and figures.
+  - pandas
+  - numpy
+  - matplotlib
+  - pyyaml
+  - requests
+
+# ABRICATE IS DELIBERATELY NOT HERE. See environment-abricate.yml.
+#
+# ABRicate depends on blast-legacy, which is BLAST 2.2.26 from 2011, and that pins curl to
+# the 7.x series. AMRFinderPlus 4.2 requires libcurl >= 8.17. The two cannot be satisfied
+# together; conda does not fail fast on this, it spends several minutes exhausting
+# alternatives first, which reads as a hang.
+#
+# Verified by solving each combination separately on 2026-11-26:
+#   amrfinderplus>=4.2 alone             solves
+#   amrfinderplus>=4.2 + abricate        CONFLICT
+#   amrfinderplus>=4.2 + plasmidfinder   solves
+#   abricate + plasmidfinder             solves
+#
+# NO python PIN. An earlier version of this file pinned python=3.11, which transitively
+# held openssl and libcurl below what AMRFinderPlus 4.2 needs and produced a separate,
+# confusingly similar conflict. Let it float.
+#
+# Also note: if your conda config includes the `defaults` channel, solves here are slow
+# and may stall on an Anaconda terms-of-service prompt. Install with
+# `--override-channels -c conda-forge -c bioconda` to bypass it.
